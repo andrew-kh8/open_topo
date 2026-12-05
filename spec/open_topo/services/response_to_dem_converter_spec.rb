@@ -3,6 +3,8 @@
 require "timecop"
 
 RSpec.describe OpenTopo::Services::ResponseToDemConverter do
+  include_context "with a temporary working directory"
+
   describe ".call" do
     subject(:dem_file) { described_class.call(response, dem_type:, output_format:) }
 
@@ -19,7 +21,7 @@ RSpec.describe OpenTopo::Services::ResponseToDemConverter do
     let(:dem_type) { :srtmgl3 }
     let(:data_present) { true }
 
-    after { File.delete(dem_file.file) if dem_file.file && File.exist?(dem_file.file) }
+    after { FileUtils.rm_f(dem_file.file.path) if dem_file.file }
 
     context "when response is valid" do
       it "returns a DemFile object with the correct attributes" do

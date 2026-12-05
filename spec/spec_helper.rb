@@ -9,6 +9,7 @@ end
 
 require "open_topo"
 require "support/vcr_setup"
+require "support/temporary_working_directory"
 require "factory_bot"
 
 Dir["./spec/support/shared/**/*.rb"].sort.each { |f| require f }

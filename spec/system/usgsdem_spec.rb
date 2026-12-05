@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 RSpec.describe "USGS dem system specs" do
+  include_context "with a temporary working directory"
+
   let(:client) { OpenTopo::Client.new(ENV["OPEN_TOPOGRAPHY_API_KEY"]) }
 
   context "happy path" do
@@ -9,8 +11,8 @@ RSpec.describe "USGS dem system specs" do
     let(:csv_file) { usgsdem.convert_to(:csv) }
 
     after do
-      File.delete(tif_file)
-      File.delete(csv_file)
+      FileUtils.rm_f(tif_file.path)
+      FileUtils.rm_f(csv_file.path)
     end
 
     it "returns a DEM file" do
@@ -20,7 +22,7 @@ RSpec.describe "USGS dem system specs" do
         expect(tif_file).to be_a(File)
         expect(csv_file).to be_a(File)
 
-        expect(FileUtils.compare_file("spec/fixtures/files/usgs_csv.csv", csv_file.path)).to eq true
+        expect(FileUtils.compare_file(File.join(fixture_root, "files/usgs_csv.csv"), csv_file.path)).to eq true
       end
     end
   end
