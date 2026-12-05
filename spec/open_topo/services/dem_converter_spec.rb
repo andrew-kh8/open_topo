@@ -2,20 +2,22 @@ require "tempfile"
 
 RSpec.describe OpenTopo::Services::DemConverter do
   describe ".call" do
+    include_context "with a temporary working directory"
+
     subject { described_class.call(file, file_format, file_path:) }
 
-    let(:file) { File.open("spec/fixtures/files/global_tif.tif") }
+    let(:file) { File.open(File.join(fixture_root, "files/global_tif.tif")) }
     let(:file_format) { :csv }
-    let(:file_path) { "spec/fixtures/files/global_tif.csv" }
+    let(:file_path) { File.join(temp_output_dir, "global_tif.csv") }
 
-    after { File.delete(file_path) if File.exist?(file_path) }
+    after { FileUtils.rm_f(file_path) }
 
     it "convert tif to csv" do
       expect(subject.path).to eq file_path
     end
 
     it "fills correct data" do
-      expect(FileUtils.compare_file("spec/fixtures/files/global_csv.csv", subject.path)).to eq true
+      expect(FileUtils.compare_file(File.join(fixture_root, "files/global_csv.csv"), subject.path)).to eq true
     end
 
     context "when file is not a File" do
